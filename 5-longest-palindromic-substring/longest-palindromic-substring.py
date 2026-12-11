@@ -1,19 +1,23 @@
 class Solution:
     def longestPalindrome(self, s: str) -> str:
-        n = len(s)
-        if n < 2:
-            return s
-        self.res = ""
-
-        def extend(left, right):
-            while left >= 0 and right < n and s[left] == s[right]: #The range limitation must be set first
-                if (right - left + 1) > len(self.res): #Find longer substring. Then, update self.res
-                    self.res = s[left:right+1]
-                left -= 1
-                right += 1
+        m = len(s)
+        if m == 0:
+            return ""
         
-        for i in range(n):
-            extend(i, i) #Odd length
-            extend(i, i+1) #Even length
+        # dp: if substring s[i:j] is a palindrom
+        dp = [[False] * m for _ in range(m)]
+        start, max_len = 0, 1
 
-        return self.res
+        for i in range(m - 1, -1, -1):
+            for j in range(i, m):
+                if s[i] == s[j]:
+                    # length <=2 or removing head & tail
+                    if j - i <= 2 or dp[i + 1][j - 1]:
+                        dp[i][j] = True
+                        # if substring has larger length, update max_len
+                        if j - i + 1 > max_len:
+                            max_len = j - i + 1
+                            start = i
+
+        return s[start:start + max_len]
+
